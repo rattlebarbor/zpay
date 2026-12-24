@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zpay-production.up.railway.app"><img src="brand/zpay-banner-1500x500.png" alt="A smiling robot built from black tiles sends payments to a large Z" width="100%"></a>
+  <a href="https://www.zecpay.net"><img src="brand/zpay-banner-1500x500.png" alt="A smiling robot built from black tiles sends payments to a large Z" width="100%"></a>
 </p>
 
 <h1 align="center">Your agent pays. You stay private.</h1>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://zpay-production.up.railway.app">Website</a></b> ·
+  <b><a href="https://www.zecpay.net">Website</a></b> ·
   <b><a href="#what-stays-private">What stays private</a></b> ·
   <b><a href="#quick-start">Quick start</a></b> ·
   <b><a href="#safety">Safety</a></b>
@@ -109,7 +109,7 @@ npm run cli -- history                 # recent payments
 
 ## Try it in your browser
 
-<a href="https://zpay-production.up.railway.app/#try"><img src=".github/assets/demo.png" alt="The website demo, with sliders for spending limits and a receipt listing what the agent bought" width="100%"></a>
+<a href="https://www.zecpay.net/#try"><img src=".github/assets/demo.png" alt="The website demo, with sliders for spending limits and a receipt listing what the agent bought" width="100%"></a>
 
 The website demo runs the same [limit code](agent/src/policy.ts) as the wallet, with pretend money.
 
