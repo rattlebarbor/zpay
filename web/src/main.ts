@@ -13,9 +13,9 @@ let queued = false;
 function onScroll() {
   queued = false;
   const mid = innerHeight * .55;
-  const i = Math.max(0, panels.findLastIndex((p) => p.getBoundingClientRect().top < mid));
+  const i = Math.max(0, panels.filter((p) => p.getBoundingClientRect().top < mid).length - 1);
   wall?.setScene(i); stage.dataset.ground = darkScenes[i] ? "dark" : "light";
-  const under = bands.findLast((b) => b.getBoundingClientRect().top < 36);
+  const under = bands.filter((b) => b.getBoundingClientRect().top < 36).pop();
   header.dataset.on = under ? ["black", "white"].find((c) => under.classList.contains(c)) ?? "yellow" : darkScenes[i] ? "black" : "yellow";
   header.classList.toggle("solid", scrollY > 40);
   // Stacked layout: story text fades before it reaches the artwork above it.

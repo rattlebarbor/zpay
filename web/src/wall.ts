@@ -23,7 +23,12 @@ const SCENES: { dark: boolean; draw: Draw }[] = [
 ];
 function disc(c: CanvasRenderingContext2D, x: number, y: number, r: number) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
 function ring(c: CanvasRenderingContext2D, x: number, y: number, r: number, w: number) { c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
-function round(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+function round(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  // Not c.roundRect: Safari only has it from iOS 16.
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+  c.closePath(); c.fill();
+}
 function cut(c: CanvasRenderingContext2D, f: () => void) { c.globalCompositeOperation = "destination-out"; f(); c.globalCompositeOperation = "source-over"; }
 function zMark(c: CanvasRenderingContext2D, x: number, y: number, s: number) {
   c.save(); c.translate(x, y); c.scale(s, s);
@@ -88,6 +93,8 @@ export function startWall(stage: HTMLElement, canvas: HTMLCanvasElement) {
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === W && h === H)) return;
+    // Phone toolbars sliding in and out change the height. Rebuilding then would cut a flip short.
+    if (w === W && w < 821 && Math.abs(h - H) < 160) return;
     W = w; H = h;
     size = Math.max(W < 821 ? 9 : 13, Math.sqrt((W * H) / 7200));
     cols = Math.ceil(W / size) + 4; rows = Math.ceil(H / size) + 4;
@@ -111,14 +118,29 @@ export function startWall(stage: HTMLElement, canvas: HTMLCanvasElement) {
 
   function setScene(i: number) {
     if (i === current) return;
-    current = i; if (!cols) return;
+    if (!cols) { current = i; return; }
+    if (still.matches) { fadeTo(i); return; }
+    current = i;
     const max = Math.hypot(cols, rows);
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const n = y * cols + x;
       due[n] = clock + (Math.hypot(x - centre[0], y - centre[1]) / max) * .75 + Math.random() * .07;
-      if (still.matches) { pos[n] = aim[n] = masks[i][n] * Math.PI; vel[n] = 0; }
     }
-    if (still.matches) draw(0);
+  }
+
+  /** Reduce Motion: no flipping, but still a soft cross-fade from the old picture to the new one. */
+  const old = document.createElement("canvas");
+  old.style.cssText = "position:absolute;inset:0;opacity:0;pointer-events:none";
+  canvas.after(old);
+  function fadeTo(i: number) {
+    draw(0);
+    old.width = canvas.width; old.height = canvas.height;
+    old.getContext("2d")!.drawImage(canvas, 0, 0);
+    old.getAnimations?.().forEach((a) => a.cancel());
+    old.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-in-out" });
+    current = i;
+    for (let n = 0; n < pos.length; n++) { pos[n] = aim[n] = masks[i][n] * Math.PI; vel[n] = 0; }
+    draw(0);
   }
 
   function draw(dt: number) {
@@ -127,7 +149,7 @@ export function startWall(stage: HTMLElement, canvas: HTMLCanvasElement) {
     pointer.cx += (pointer.tx - pointer.cx) * Math.min(1, dt * 3); pointer.cy += (pointer.ty - pointer.cy) * Math.min(1, dt * 3);
     const dist = H / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(pointer.cx * W * .035, pointer.cy * H * .035, dist * .985); camera.lookAt(0, 0, 0);
-    const reach = Math.min(150, W * .16), steps = dt > .02 ? 2 : 1, h = dt / steps;
+    const reach = Math.min(150, W * .16), steps = Math.max(1, Math.ceil(dt / .017)), h = dt / steps;
     for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
       if (clock >= due[i]) aim[i] = masks[current][i] * Math.PI;
       for (let s = 0; s < steps; s++) { vel[i] += ((aim[i] - pos[i]) * 95 - vel[i] * 13) * h; pos[i] += vel[i] * h; }
@@ -144,14 +166,14 @@ export function startWall(stage: HTMLElement, canvas: HTMLCanvasElement) {
   }
 
   function tick(now: number) {
-    frame = 0; const dt = Math.min(.04, (now - last) / 1000 || .016); last = now; clock += dt;
+    frame = 0; const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; clock += dt;
     draw(dt); run();
   }
   function run() { if (!frame && visible && !document.hidden && !still.matches) frame = requestAnimationFrame(tick); }
 
   new ResizeObserver(() => { resize(); run(); }).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(stage);
-  document.addEventListener("visibilitychange", run); still.addEventListener("change", run);
+  document.addEventListener("visibilitychange", run); canvas.addEventListener("webglcontextrestored", () => { draw(0); run(); }); still.addEventListener("change", run);
   stage.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     const b = canvas.getBoundingClientRect(); pointer.x = e.clientX - b.left; pointer.y = e.clientY - b.top;
