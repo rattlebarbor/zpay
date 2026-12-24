@@ -2,10 +2,10 @@
   <a href="https://zpay-production.up.railway.app"><img src="brand/zpay-banner-1500x500.png" alt="A smiling robot built from black tiles sends payments to a large Z" width="100%"></a>
 </p>
 
-<h1 align="center">A private budget for your AI agent</h1>
+<h1 align="center">Your agent pays. You stay private.</h1>
 
 <p align="center">
-  Give an agent its own wallet, set hard limits, and let it pay for <a href="https://x402.org">x402</a> APIs by itself.
+  Fund an AI agent with shielded ZEC and let it pay for <a href="https://x402.org">x402</a> APIs from its own wallet, away from yours.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 <p align="center">
   <b><a href="https://zpay-production.up.railway.app">Website</a></b> ·
-  <b><a href="https://zpay-production.up.railway.app/#try">Try to overspend</a></b> ·
+  <b><a href="#what-stays-private">What stays private</a></b> ·
   <b><a href="#quick-start">Quick start</a></b> ·
   <b><a href="#safety">Safety</a></b>
 </p>
@@ -25,15 +25,27 @@
 > [!WARNING]
 > **Use test money only.** ZPAY has not had an independent security review. The ZEC top-up is simulated, and no payment has been settled on a public blockchain with it yet.
 
+## Why it exists
+
+AI agents are starting to pay for things on their own. On most blockchains, one payment lets anyone look up the rest of the wallet it came from: your balance, your history and what your agent is working on.
+
+ZPAY puts a separate wallet between you and your agent's spending, and it's designed to be funded with **shielded ZEC**. Sellers see the agent's wallet, not your Zcash one.
+
+## What stays private
+
+<img src=".github/assets/privacy.svg" alt="Hidden by shielded ZEC: your Zcash address, your Zcash balance and your past ZEC payments. Still public: the size of each top-up, the agent wallet and its balance, and every USDC payment it makes." width="100%">
+
+ZPAY hides who is behind the agent's wallet, not the payments themselves. The swap service can link a top-up to the agent wallet it funds, and matching times or amounts can give clues too. A fresh wallet for each job and round top-up amounts make that harder.
+
+This describes a shielded top-up, and that part is [still simulated](#what-works-today).
+
 ## How it works
 
 <img src=".github/assets/flow.svg" alt="Your agent asks ZPAY for something. ZPAY checks your limits and signs the payment. The paid API gets USDC and answers." width="100%">
 
 Some APIs now charge per request instead of asking for an account. They answer with `402 Payment Required` and a price. ZPAY sits between your agent and those APIs: it reads the price, checks it against your rules, and only then signs a USDC payment.
 
-The plan is to fund that wallet with **shielded ZEC**, so your agent's spending isn't directly tied to your main wallet. That part is [still simulated](#what-works-today).
-
-## You set the limits
+## You stay in control
 
 <img src=".github/assets/limits.svg" alt="With the default limits, $0.01 is paid automatically, $0.25 waits for your approval, and $0.90 is always blocked." width="100%">
 
@@ -138,16 +150,6 @@ sequenceDiagram
 
 > [!IMPORTANT]
 > **An agent with access to your files or terminal can get around the limits.** It could edit `~/.zpay` or run the command line itself. If that matters, run ZPAY as a different user or don't give the agent a shell. Test wallets aren't encrypted unless you set `ZPAY_PASSPHRASE`.
-
-### What stays private
-
-| Hidden by shielded ZEC | Still public |
-|---|---|
-| Your Zcash address | The size of each top-up |
-| Your Zcash balance | The agent wallet and its balance |
-| Your past ZEC payments | Every USDC payment it makes |
-
-The swap service can link a top-up to the agent wallet it funds, and matching times or amounts can give clues too.
 
 ## What works today
 

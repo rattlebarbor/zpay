@@ -1,7 +1,7 @@
 {
   "name": "zpay",
   "version": "0.1.0",
-  "description": "A private budget for AI agents. Fund with ZEC, pay x402 APIs, stay inside limits.",
+  "description": "Your agent pays x402 APIs from its own wallet. You stay private. Designed for shielded ZEC.",
   "type": "module",
   "license": "MIT",
   "engines": {

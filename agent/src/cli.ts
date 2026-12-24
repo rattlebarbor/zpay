@@ -9,7 +9,7 @@ import { spentSince } from "./policy.ts";
 import { Store, type Limits } from "./store.ts";
 import { liveQuote } from "./topup.ts";
 
-const HELP = `zpay: a private budget for AI agents
+const HELP = `zpay: your agent pays, you stay private
 
   init [base-sepolia|base]       create a wallet (test network by default)
   status                         address, balance, limits and spending
