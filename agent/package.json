@@ -1,0 +1,32 @@
+{
+  "name": "zpay",
+  "version": "0.1.0",
+  "description": "A private budget for AI agents. Fund with ZEC, pay x402 APIs, stay inside limits.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "zpay": "src/cli.ts"
+  },
+  "scripts": {
+    "cli": "node src/cli.ts",
+    "mcp": "node src/mcp.ts",
+    "demo": "node src/demo.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@x402/core": "^2.35.0",
+    "@x402/evm": "^2.35.0",
+    "@x402/fetch": "^2.35.0",
+    "viem": "^2.58.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

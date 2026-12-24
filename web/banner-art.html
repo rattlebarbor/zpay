@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>ZPAY banner art</title>
+<!-- Source of brand/zpay-banner-1500x500.png. Open on the dev server at 1500x500. -->
+<style>*{margin:0}body{width:1500px;height:500px;overflow:hidden;background:#f4b728;position:relative}canvas{display:block;width:1500px;height:500px}</style>
+<canvas></canvas>
+<script type="module">
+import * as T from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const W=1500,H=500,r=new T.WebGLRenderer({canvas:document.querySelector("canvas"),antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(2);r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
+const s=new T.Scene(),cam=new T.PerspectiveCamera(20,W/H,100,4000);cam.position.z=250/Math.tan(Math.PI/18);
+const env=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const X=x=>x-W/2,Y=y=>H/2-y;
+s.add(new T.AmbientLight("#fff3d6",1.25));
+const sun=new T.DirectionalLight("#fff",2.12);sun.position.set(-330,430,1000);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.8;
+Object.assign(sun.shadow.camera,{left:-900,right:900,top:500,bottom:-500,near:100,far:2400});s.add(sun);
+const mat=(color,o={})=>new T.MeshStandardMaterial({color,roughness:.6,...o});
+const yellow=mat("#f4b728",{roughness:.85}),black=new T.MeshLambertMaterial({color:"#0e0c08"}),cream=mat("#fff6dc",{roughness:.55});
+const put=(m,x,y,z=0)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+// Z tiles
+const rows=[];const add=(n,a)=>{for(let i=0;i<n;i++)rows.push(a)};add(3,[5,3]);add(3,[0,13]);[8,7,6,5,4,4,3,2,1,0].forEach(x=>rows.push([x,5]));add(3,[0,13]);add(3,[5,3]);
+const on=(x,y)=>rows[y]&&x>=rows[y][0]&&x<rows[y][0]+rows[y][1];
+// wall
+const t=16.5,ox=1190-6.5*t,oy=250-11*t,cells=[[],[]];
+for(let y=-12;y<36;y++)for(let x=-80;x<36;x++)cells[on(x,y)?1:0].push([X(ox+(x+.5)*t),Y(oy+(y+.5)*t),x,y]);
+cells.push(cells[1]);[yellow,black,mat("#e09a12")].forEach((m,k)=>{const d=[12,34,32.5][k],q=[.955,.93,1.001][k],i=new T.InstancedMesh(new T.BoxGeometry(t*q,t*q,d),m,cells[k].length),M=new T.Matrix4(),e=new T.Euler();
+ cells[k].forEach(([x,y],n)=>{const w=Math.max(0,1-Math.abs(x+750+(250-y)*.55-1400)/70);e.set(k?0:-w*.3,0,0);M.makeRotationFromEuler(e).setPosition(x,y,k?d/2:-d/2);i.setMatrixAt(n,M)});i.castShadow=i.receiveShadow=true;s.add(i)});
+const back=new T.Mesh(new T.PlaneGeometry(2400,1000),new T.MeshBasicMaterial({color:"#c98f10"}));back.position.z=-11;s.add(back);
+// AI agent and its stream, on the same tile grid as the Z
+const bot=["........###........","........###........",".........#.........",".........#.........","..###############..",".#################.",".#################.",".#################.","####ooo#####ooo####","####ooo#####ooo####","####ooo#####ooo####","####ooo#####ooo####",".#################.",".###o#########o###.",".###ooooooooooo###.",".####ooooooooo####.",".#################.","..###############.."];
+const amber=mat("#e09a12"),glow=mat("#fff6dc",{emissive:"#fff0c8",emissiveIntensity:.25}),BX=-38,BY=2;
+const block=(x,y,m,d,w=1)=>s.add(put(new T.Mesh(new T.BoxGeometry(t*(w-.07),t*.93,d),m),X(ox+(x+w/2)*t),Y(oy+(y+.5)*t),d/2));
+bot.forEach((r,y)=>[...r].forEach((c,x)=>{if(c===".")return;
+ s.add(put(new T.Mesh(new T.BoxGeometry(t*1.001,t*1.001,c==="o"?20:32.5),amber),X(ox+(BX+x+.5)*t),Y(oy+(BY+y+.5)*t),(c==="o"?20:32.5)/2));
+ block(BX+x,BY+y,c==="o"?glow:black,c==="o"?22:34)}));
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function lane(y,from,to,gap){for(let x=from+Math.floor(rnd()*4);x<to;){const w=Math.min(to-x,1+Math.floor(rnd()*4));block(x,y,rnd()<.68?glow:black,12+rnd()*34,w);x+=w+1+Math.floor(rnd()*gap)}}
+for(const y of [5,7,9,11,13,15,17])lane(y,-67+Math.abs(y-11)*1,BX-1,6);
+for(const y of [8,10,12,14])lane(y,BX+20,-3+(y===8?1:0),4);
+// ?og renders the 1200x630 link preview instead
+if(location.search==="?og"){const c=r.domElement;c.style.cssText="width:1200px;height:630px";document.body.style.cssText="width:1200px;height:630px";r.setSize(1200,630,false);cam.aspect=1200/630;cam.fov=2*Math.atan(315/cam.position.z)*180/Math.PI;cam.position.x=130;cam.updateProjectionMatrix()}
+r.render(s,cam);
+</script>

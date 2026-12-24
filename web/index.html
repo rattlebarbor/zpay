@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZPAY: a private budget for your AI agent</title>
+<meta name="description" content="Give your AI agent a wallet with hard limits. Fund it with shielded ZEC and let it pay for x402 APIs.">
+<meta name="theme-color" content="#f4b728">
+<meta property="og:type" content="website"><meta property="og:url" content="https://zpay-production.up.railway.app/"><meta property="og:title" content="ZPAY: a private budget for your AI agent"><meta property="og:description" content="Give your AI agent a wallet with hard limits. Fund it with shielded ZEC and let it pay for x402 APIs.">
+<meta property="og:image" content="https://zpay-production.up.railway.app/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A smiling robot built from black tiles sends payments to a large Z">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<a class="skip" href="#try">Skip to the demo</a>
+<header>
+  <a class="logo" href="#top" aria-label="ZPAY"><svg class="z" viewBox="0 0 13 22" aria-hidden="true"><path fill="currentColor" d="M5 0H8V1H8V2H8V3H13V4H13V5H13V6H13V7H12V8H11V9H10V10H9V11H9V12H8V13H7V14H6V15H5V16H13V17H13V18H13V19H8V20H8V21H8V22H5V21H5V20H5V19H0V18H0V17H0V16H0V15H1V14H2V13H3V12H4V11H4V10H5V9H6V8H7V7H8V6H0V5H0V4H0V3H5V2H5V1H5V0Z"/></svg>PAY</a>
+  <nav aria-label="Main"><a href="#try">Try it</a><a href="#privacy">Privacy</a><a href="#setup">Setup</a><a href="https://github.com/rattlebarbor/zpay">GitHub</a></nav>
+</header>
+
+<main id="top">
+<div class="stage" data-ground="light">
+  <div class="wall" aria-hidden="true"><canvas></canvas></div>
+  <section class="panel hero" data-scene="0">
+    <div>
+      <h1>A private budget for your AI agent</h1>
+      <p>Fund it with shielded ZEC. Set hard limits. Let it pay for the APIs it needs, and nothing else.</p>
+      <p class="actions"><a class="btn" href="#setup">Set it up</a><a class="btn ghost" href="#try">Try to overspend</a></p>
+    </div>
+  </section>
+  <section class="panel" data-scene="1"><div>
+    <h2>Start with ZEC</h2>
+    <p>Send from the Zcash wallet you already use. A shielded sender keeps their address and balance to themselves.</p>
+  </div></section>
+  <section class="panel" data-scene="2"><div>
+    <h2>It lands in a fresh wallet</h2>
+    <p>A swap turns the ZEC into digital dollars in a wallet made just for this agent. The key stays on your machine.</p>
+  </div></section>
+  <section class="panel" data-scene="3"><div>
+    <h2>You draw the line</h2>
+    <p>Cap each call, each seller and each day. Anything bigger waits for your yes. The agent has no tool to move the line.</p>
+  </div></section>
+  <section class="panel" data-scene="4"><div>
+    <h2>Then it pays its own way</h2>
+    <p>An API asks for a cent. The wallet checks your limits, signs, and hands back the answer. No account, no API key, no card.</p>
+  </div></section>
+</div>
+
+<section class="band yellow" id="try">
+  <div class="wrap">
+    <div class="head"><h2>Try to overspend</h2><p>Play the agent. These verdicts come from the same limit code the wallet runs. The money and sellers are pretend.</p></div>
+    <div class="demo">
+      <div class="controls">
+        <fieldset id="limits"><legend>Your limits</legend></fieldset>
+        <fieldset id="shop"><legend>What the agent wants</legend></fieldset>
+      </div>
+      <div class="receipt-slot">
+        <div class="receipt">
+          <div class="r-top"><strong>Agent receipt</strong><button type="button" id="reset">Start over</button></div>
+          <div class="meter"><i></i></div>
+          <p class="left"><b id="left"></b> <span id="of"></span></p>
+          <ol id="log" aria-live="polite"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band black" id="privacy">
+  <div class="wrap">
+    <div class="head"><h2>What a stranger can see</h2><p>ZPAY separates your agent's spending from your main wallet. It doesn't make the spending invisible, so here is exactly where the line falls.</p></div>
+    <div class="sight">
+      <div><h3>Hidden by shielded ZEC</h3><ul class="hidden">
+        <li><span>Your Zcash address</span></li><li><span>Your Zcash balance</span></li><li><span>Your past ZEC payments</span></li></ul></div>
+      <div><h3>Still public</h3><ul>
+        <li><span>The size of each top-up</span></li><li><span>The agent wallet and its balance</span></li><li><span>Every USDC payment it makes</span></li></ul></div>
+    </div>
+    <p class="note">The swap service can connect a top-up to the agent wallet it funds. Matching times and amounts can give clues too. A fresh wallet for each job, and round top-up amounts, make that harder.</p>
+  </div>
+</section>
+
+<section class="band white" id="setup">
+  <div class="wrap">
+    <div class="head"><h2>Up and running in four steps</h2><p>You need Node 24 or newer. This makes a test wallet, so there is no real money involved.</p></div>
+    <ol class="steps">
+      <li><h3>Get the code</h3><p>It's open source, so you can <a href="https://github.com/rattlebarbor/zpay">read all of it on GitHub</a> first.</p><div class="code"><pre><code>git clone https://github.com/rattlebarbor/zpay
+cd zpay/agent
+npm install</code></pre></div></li>
+      <li><h3>See the whole flow</h3><p>A throwaway wallet, a paid API and a blocked purchase, all on your machine.</p><div class="code"><pre><code>npm run demo</code></pre></div></li>
+      <li><h3>Make a wallet</h3><p>Starts on the Base Sepolia test network with careful limits.</p><div class="code"><pre><code>npm run cli -- init</code></pre></div></li>
+      <li><h3>Connect your agent</h3><p>Shown for Claude Code. Any MCP app can run the same server.</p><div class="code"><pre><code>claude mcp add zpay -- node "/full/path/to/zpay/agent/src/mcp.ts"</code></pre></div></li>
+    </ol>
+    <div class="status">
+      <div><h3>Works today</h3><p>Agent wallet, limits, approvals, the MCP server, and payments to a local x402 demo API.</p></div>
+      <div><h3>Still simulated</h3><p>The ZEC to USDC top-up. Live swaps stay off until the route, minimums and fees are confirmed.</p></div>
+      <div><h3>Before real money</h3><p>An independent security review. Please keep this to test funds until then.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="yellow">
+  <div class="wrap"><p>ZPAY is an independent project. It is not affiliated with the Electric Coin Company, the Zcash Foundation or the x402 Foundation.</p><a href="#top">Back to top</a></div>
+  <div class="mark" aria-hidden="true"><svg class="z" viewBox="0 0 13 22" aria-hidden="true"><path fill="currentColor" d="M5 0H8V1H8V2H8V3H13V4H13V5H13V6H13V7H12V8H11V9H10V10H9V11H9V12H8V13H7V14H6V15H5V16H13V17H13V18H13V19H8V20H8V21H8V22H5V21H5V20H5V19H0V18H0V17H0V16H0V15H1V14H2V13H3V12H4V11H4V10H5V9H6V8H7V7H8V6H0V5H0V4H0V3H5V2H5V1H5V0Z"/></svg>PAY</div>
+</footer>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
