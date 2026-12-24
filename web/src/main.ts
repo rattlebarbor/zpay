@@ -37,6 +37,28 @@ list.after(peek); shut(false);
 const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); setTimeout(() => shut(true), 1600); } }, { threshold: .8 });
 seen.observe(list); peek.onclick = () => shut(!list.classList.contains("shut"));
 
+async function copyText(text: string) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* in-app browsers often block the clipboard API */ }
+  const area = document.createElement("textarea"); area.value = text; area.readOnly = true; area.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+  document.body.append(area); area.select(); area.setSelectionRange(0, text.length);
+  try { return document.execCommand("copy"); } catch { return false; } finally { area.remove(); }
+}
+
+// Contract address: one flap per character, like a departure board.
+const ca = document.querySelector<HTMLElement>(".ca")!, flaps = ca.querySelector<HTMLElement>(".flaps")!, copyCa = ca.querySelector("button")!;
+const address = ca.dataset.ca!.trim(), shown = address || "Coming Soon";
+const spoken = document.createElement("span"); spoken.className = "sr"; spoken.textContent = shown; flaps.before(spoken);
+flaps.ariaHidden = "true"; copyCa.ariaLive = "polite"; flaps.classList.toggle("soon", !address);
+flaps.style.cssText = `--cols:${address ? Math.ceil(shown.length / 2) : shown.length};--cols-s:${address ? Math.ceil(shown.length / 3) : shown.length};--step:${address ? 14 : 45}ms`;
+flaps.append(...[...shown].map((c, i) => { const f = document.createElement("i"); f.textContent = c; f.style.setProperty("--i", `${i}`); if (c === " ") f.className = "gap"; return f; }));
+const flip = () => { flaps.classList.remove("flip"); void flaps.offsetWidth; flaps.classList.add("flip"); };
+setTimeout(flip, 500);
+let caTimer = 0;
+copyCa.onclick = async () => {
+  copyCa.textContent = !address ? "Not yet" : await copyText(address) ? "Copied" : "Try again"; flip();
+  clearTimeout(caTimer); caTimer = window.setTimeout(() => (copyCa.textContent = "Copy"), 1600);
+};
+
 for (const box of document.querySelectorAll(".code")) {
   const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy";
   b.onclick = async () => {
