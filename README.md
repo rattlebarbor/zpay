@@ -22,9 +22,6 @@
   <b><a href="#safety">Safety</a></b>
 </p>
 
-> [!WARNING]
-> **Use test money only.** ZPAY has not had an independent security review. The ZEC top-up is simulated, and no payment has been settled on a public blockchain with it yet.
-
 ## Why it exists
 
 AI agents are starting to pay for things on their own. On most blockchains, one payment lets anyone look up the rest of the wallet it came from: your balance, your history and what your agent is working on.
